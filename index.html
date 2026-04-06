@@ -3,28 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Video Generator</title>
+<title>AI Video Editor Pro</title>
 
 <style>
 body {
   margin: 0;
   font-family: Arial;
-  background: #0f172a;
+  background: #0a0a0a;
   color: white;
 }
 
-.container {
+/* TOP BAR */
+.topbar {
+  height: 50px;
+  background: #111;
   display: flex;
-  height: 100vh;
+  align-items: center;
+  padding: 0 15px;
+  border-bottom: 1px solid #222;
 }
 
+/* MAIN LAYOUT */
+.main {
+  display: flex;
+  height: 80vh;
+}
+
+/* LEFT TOOLBAR */
 .left {
-  width: 40%;
-  padding: 20px;
-  background: #1e293b;
+  width: 20%;
+  background: #111;
+  padding: 10px;
+  border-right: 1px solid #222;
 }
 
-.right {
+.tool {
+  background: #1a1a1a;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.tool:hover {
+  background: #2a2a2a;
+}
+
+/* CENTER PREVIEW */
+.center {
   width: 60%;
   display: flex;
   justify-content: center;
@@ -32,25 +59,53 @@ body {
   background: black;
 }
 
-textarea {
-  width: 100%;
-  height: 120px;
-  margin-bottom: 10px;
+.previewBox {
+  text-align: center;
+}
+
+img {
+  max-width: 90%;
+  border-radius: 10px;
+}
+
+/* RIGHT TIMELINE */
+.right {
+  width: 20%;
+  background: #111;
+  border-left: 1px solid #222;
   padding: 10px;
+}
+
+.timeline {
+  height: 150px;
+  background: #1a1a1a;
+  border-radius: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+/* INPUT */
+textarea, input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+  background: #0f0f0f;
+  border: 1px solid #222;
+  color: white;
+  border-radius: 6px;
 }
 
 button {
-  padding: 10px;
   width: 100%;
-  background: #38bdf8;
+  padding: 10px;
+  margin-top: 10px;
+  background: white;
+  color: black;
   border: none;
   cursor: pointer;
-  margin-top: 10px;
-}
-
-video, img {
-  max-width: 90%;
-  border-radius: 10px;
+  font-weight: bold;
 }
 </style>
 
@@ -58,62 +113,69 @@ video, img {
 
 <body>
 
-<div class="container">
-
-<div class="left">
-  <h2>🎬 AI Video Creator</h2>
-
-  <textarea id="script" placeholder="Enter your script..."></textarea>
-
-  <input type="file" id="images" multiple accept="image/*">
-
-  <button onclick="generate()">Generate Preview</button>
+<div class="topbar">
+🎬 AI Video Editor (CapCut Style UI)
 </div>
 
+<div class="main">
+
+<!-- LEFT TOOLBAR -->
+<div class="left">
+  <h4>Tools</h4>
+
+  <div class="tool">🎞 Upload Media</div>
+  <div class="tool">✍ Script</div>
+  <div class="tool">🎙 Voice</div>
+  <div class="tool">🎵 Music</div>
+
+  <textarea id="script" placeholder="Write script..."></textarea>
+  <input type="file" id="image">
+
+  <button onclick="generate()">Add to Timeline</button>
+</div>
+
+<!-- CENTER PREVIEW -->
+<div class="center">
+  <div class="previewBox" id="preview">
+    Preview Window
+  </div>
+</div>
+
+<!-- RIGHT TIMELINE -->
 <div class="right">
-  <div id="preview">Your video will appear here</div>
+  <h4>Timeline</h4>
+  <div class="timeline" id="timeline">
+    No clips yet
+  </div>
 </div>
 
 </div>
 
 <script>
-function speak(text) {
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "en-US";
-  speechSynthesis.speak(speech);
-}
-
 function generate() {
+  const file = document.getElementById("image").files[0];
   const script = document.getElementById("script").value;
-  const files = document.getElementById("images").files;
-  const preview = document.getElementById("preview");
 
-  if (!script || files.length === 0) {
-    alert("Add script and images!");
+  const preview = document.getElementById("preview");
+  const timeline = document.getElementById("timeline");
+
+  if (!file || !script) {
+    alert("Add image and script!");
     return;
   }
 
-  let index = 0;
+  const reader = new FileReader();
 
-  const img = document.createElement("img");
-  preview.innerHTML = "";
-  preview.appendChild(img);
+  reader.onload = function(e) {
+    preview.innerHTML = `
+      <img src="${e.target.result}">
+      <p>${script}</p>
+    `;
 
-  function showNext() {
-    if (index >= files.length) return;
+    timeline.innerHTML += `<p>🎬 Clip added: ${script.substring(0,20)}...</p>`;
+  };
 
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(files[index]);
-
-    index++;
-    setTimeout(showNext, 2000);
-  }
-
-  showNext();
-  speak(script);
+  reader.readAsDataURL(file);
 }
 </script>
 
