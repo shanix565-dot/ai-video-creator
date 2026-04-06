@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Generator</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.left {
+  width: 40%;
+  padding: 20px;
+  background: #1e293b;
+}
+
+.right {
+  width: 60%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: black;
+}
+
+textarea {
+  width: 100%;
+  height: 120px;
+  margin-bottom: 10px;
+  padding: 10px;
+}
+
+button {
+  padding: 10px;
+  width: 100%;
+  background: #38bdf8;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+video, img {
+  max-width: 90%;
+  border-radius: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+  <h2>🎬 AI Video Creator</h2>
+
+  <textarea id="script" placeholder="Enter your script..."></textarea>
+
+  <input type="file" id="images" multiple accept="image/*">
+
+  <button onclick="generate()">Generate Preview</button>
+</div>
+
+<div class="right">
+  <div id="preview">Your video will appear here</div>
+</div>
+
+</div>
+
+<script>
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speechSynthesis.speak(speech);
+}
+
+function generate() {
+  const script = document.getElementById("script").value;
+  const files = document.getElementById("images").files;
+  const preview = document.getElementById("preview");
+
+  if (!script || files.length === 0) {
+    alert("Add script and images!");
+    return;
+  }
+
+  let index = 0;
+
+  const img = document.createElement("img");
+  preview.innerHTML = "";
+  preview.appendChild(img);
+
+  function showNext() {
+    if (index >= files.length) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(files[index]);
+
+    index++;
+    setTimeout(showNext, 2000);
+  }
+
+  showNext();
+  speak(script);
+}
+</script>
+
+</body>
+</html>
